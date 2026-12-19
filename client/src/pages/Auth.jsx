@@ -4,14 +4,22 @@ import notexaLogo from "../assets/notexa-logo-header-white-text.png";
 import { FcGoogle } from "react-icons/fc";
 import { auth , provider} from "../utils/fireBase";
 import { signInWithPopup } from "firebase/auth";
+import axios from "axios";
+import { serverUrl } from "../App";
 
 function Auth() {
     const handleGoogleAuth = async () => {
         try {
             const response = await signInWithPopup(auth, provider);
-            const user = response.user;
-            const name = user.displayName;
-            const email = user.email;
+            const user = response.user
+            const name = user.displayName
+            const email = user.email
+            const result = await axios.post(serverUrl + "/api/auth/google",{name, email},{
+                withCredentials:true
+            })
+            console.log(result.data)
+
+
         } catch (error) {
             console.error("Error during Google authentication:", error);
         }
