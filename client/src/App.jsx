@@ -1,18 +1,31 @@
-import React from 'react'
-import { Routes, Route } from 'react-router-dom'
+import { useEffect } from 'react'
+import { Routes, Route, Navigate } from 'react-router-dom'
 import HomePage from './pages/HomePage.jsx'
 import Auth from './pages/Auth.jsx'
-export const serverUrl="http://localhost:8000"
+import Notes from './pages/Notes.jsx'
+import History from './pages/History.jsx'
+import Pricing from './pages/Pricing.jsx'
+import { getCurrentUser } from './services/api.js'
+import { useDispatch, useSelector } from 'react-redux'
 
+export const serverUrl = "http://localhost:8000"
 
-function App(){
+function App() {
+  const dispatch = useDispatch()
+  useEffect(() => {
+    getCurrentUser(dispatch)
+  }, [dispatch])
+
+  const {userData} = useSelector((state)=>state.user)
   return (
     <>
     <Routes>
-      <Route path="/" element={<HomePage />} />
-      <Route path="/auth" element={<Auth />} />
+      <Route path="/" element={userData? <HomePage /> : <Navigate to="/auth" replace/>} />
+      <Route path="/auth" element={userData ? <Navigate to="/" replace/> : <Auth />} />
+      <Route path="/notes" element={userData ? <Notes /> : <Navigate to="/auth" replace/>} />
+      <Route path="/history" element={userData ? <History /> : <Navigate to="/auth" replace/>} />
+      <Route path="/pricing" element={userData ? <Pricing /> : <Navigate to="/auth" replace/>} />
     </Routes>
-
     </>
   )
 }

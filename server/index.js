@@ -4,8 +4,10 @@ import express from "express"
 import dotenv from "dotenv"
 import connectDb from "./utils/connectDb.js"
 import authRouter from "./routes/auth.route.js"
+import userRouter from "./routes/user.route.js"
 import cookieParser from "cookie-parser"
 import cors from "cors"
+import notesRouter from "./routes/generate.route.js"
 dotenv.config()
 
 
@@ -25,6 +27,9 @@ app.get("/",(req,res)=>{
     res.json({message:"Examnotes AI Backend Running"})
 })
 app.use("/api/auth", authRouter)
+app.use("/api/user", userRouter)
+app.use("/api/notes", notesRouter)
+
 app.listen(PORT,()=>{
     console.log(`Server running on port ${PORT}`)
     connectDb()

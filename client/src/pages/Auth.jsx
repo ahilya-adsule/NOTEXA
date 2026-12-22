@@ -1,4 +1,3 @@
-import React from "react";
 import { motion } from "motion/react";
 import notexaLogo from "../assets/notexa-logo-header-white-text.png";
 import { FcGoogle } from "react-icons/fc";
@@ -6,9 +5,13 @@ import { auth , provider} from "../utils/fireBase";
 import { signInWithPopup } from "firebase/auth";
 import axios from "axios";
 import { serverUrl } from "../App";
+import { useDispatch } from "react-redux";
+import { setUserData } from "../redux/userSlice";
 
 function Auth() {
+    const dispatch = useDispatch();
     const handleGoogleAuth = async () => {
+      
         try {
             const response = await signInWithPopup(auth, provider);
             const user = response.user
@@ -17,7 +20,8 @@ function Auth() {
             const result = await axios.post(serverUrl + "/api/auth/google",{name, email},{
                 withCredentials:true
             })
-            console.log(result.data)
+            
+            dispatch(setUserData(result.data))
 
 
         } catch (error) {
@@ -40,9 +44,7 @@ function Auth() {
           />
         </h1>
 
-        <p className="text-blue-100 mt-2 leading-tight text-xs">
-          Smart Notes. Smarter Preparation.
-        </p>
+        
       </motion.header>
 
       <main className="flex-1 w-full py-8 lg:py-10 grid grid-cols-1 md:grid-cols-2 gap-10 lg:gap-16 items-center">
