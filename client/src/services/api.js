@@ -40,3 +40,17 @@ export const getSingleNote = async (id) => {
   });
   return result.data;
 };
+
+export const createRazorpayOrder = async (payload) => {
+  const result = await axios.post(`${serverUrl}/api/create-order`, payload, {
+    withCredentials: true,
+  });
+  return result.data;
+};
+
+export const verifyRazorpayPayment = async (payload) => {
+  const result = await axios.post(`${serverUrl}/api/verify-payment`, payload, {
+    withCredentials: true,
+  });
+  return result.data;
+};

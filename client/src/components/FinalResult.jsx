@@ -1,5 +1,5 @@
 // import { h1 } from 'motion/react-client';
-import React, { useRef, useState } from "react";
+import { useRef, useState } from "react";
 import ReactMarkdown from "react-markdown";
 import notexaLogo from "../assets/notexa-logo-header-white-text.png";
 import remarkGfm from "remark-gfm";

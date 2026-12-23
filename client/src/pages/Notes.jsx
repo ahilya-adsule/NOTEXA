@@ -23,14 +23,14 @@ function Notes() {
       <motion.div
         animate={{ opacity: [0.4, 1, 0.4] }}
         transition={{ repeat: Infinity, duration: 1.2 }}
-        className="text-center text-black font-medium mb-6"
+        className="text-center text-blue-100 font-medium mb-6"
       >
         Generating exam-focused notes...
       </motion.div>
     )}
 
     {error && (
-      <div className="mb-6 text-center text-red-600 font-medium">
+      <div className="mb-6 text-center text-red-400 font-medium">
         {error}
       </div>
     )}

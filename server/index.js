@@ -8,13 +8,14 @@ import userRouter from "./routes/user.route.js"
 import cookieParser from "cookie-parser"
 import cors from "cors"
 import notesRouter from "./routes/generate.route.js"
+import paymentRouter from "./routes/payment.route.js"
 dotenv.config()
 
 
 const app=express()
 
 app.use(cors(
-    {origin:"http://localhost:5173",
+    {origin:process.env.CLIENT_URL,
         credentials:true,
         methods:["GET","POST","PUT","DELETE","OPTIONS"]
     }
@@ -29,6 +30,7 @@ app.get("/",(req,res)=>{
 app.use("/api/auth", authRouter)
 app.use("/api/user", userRouter)
 app.use("/api/notes", notesRouter)
+app.use("/api", paymentRouter)
 
 app.listen(PORT,()=>{
     console.log(`Server running on port ${PORT}`)

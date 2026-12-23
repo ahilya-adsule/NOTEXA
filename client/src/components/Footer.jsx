@@ -73,7 +73,7 @@ function Footer() {
         SignOut
         </li>
         <li  className="text-sm text-blue-100/75 hover:text-cyan-300 cursor-pointer transition-colors duration-200 py-1">
-        support@notexa.com
+        <a href="mailto:ahilyaadsule9370@gmail.com">ahilyaadsule9370@gmail.com</a>
         </li>
     </ul>
     </div>

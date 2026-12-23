@@ -1,23 +1,110 @@
-import React from "react"
+import { useState } from "react"
 import { useNavigate } from "react-router-dom"
 import { motion } from 'motion/react'
-import { useState } from "react"
+import { useDispatch, useSelector } from "react-redux"
+import {
+  createRazorpayOrder,
+  getCurrentUser,
+  verifyRazorpayPayment,
+} from "../services/api"
 
 
 function Pricing() {
   const navigate = useNavigate()
+  const dispatch = useDispatch()
+  const { userData } = useSelector((state) => state.user)
   const [selectedPrice, setSelectedPrice]=useState(null)
   const [paying, setPaying]=useState(false)
   const [payingAmount, setpayingAmoun]=useState(null)
+  const [errorMessage, setErrorMessage] = useState("")
+  const [successMessage, setSuccessMessage] = useState("")
 
-  const handlePaying=async(amount)=>{
-    try{
+  const handlePaying = async (amount) => {
+    try {
+      setErrorMessage("")
+      setSuccessMessage("")
       setpayingAmoun(amount)
       setPaying(true)
 
+      if (!window.Razorpay) {
+        throw new Error("Razorpay checkout failed to load. Please refresh the page.")
+      }
 
+      const amountInPaise = amount * 100
+      const order = await createRazorpayOrder({
+        amount: amountInPaise,
+        currency: "INR",
+      })
+
+      const options = {
+        key: import.meta.env.VITE_RAZORPAY_KEY_ID,
+        amount: order.amount,
+        currency: order.currency,
+        name: "NOTEXA",
+        description: "Buy Credits",
+        order_id: order.order_id,
+        prefill: {
+          name: userData?.name || "",
+          email: userData?.email || "",
+        },
+        handler: async (response) => {
+          try {
+            const verification = await verifyRazorpayPayment({
+              razorpay_order_id: response.razorpay_order_id,
+              razorpay_payment_id: response.razorpay_payment_id,
+              razorpay_signature: response.razorpay_signature,
+              amount: order.amount,
+            })
+
+            if (verification?.success) {
+              await getCurrentUser(dispatch)
+              setSuccessMessage(
+                `Payment successful! ${
+                  verification.creditsAdded
+                    ? `${verification.creditsAdded} credits added to your account.`
+                    : "Your credits have been updated."
+                }`
+              )
+            } else {
+              setErrorMessage(verification?.message || "Payment verification failed.")
+            }
+          } catch (err) {
+            setErrorMessage(
+              err?.response?.data?.message ||
+                err?.message ||
+                "Payment verification failed."
+            )
+          } finally {
+            setPaying(false)
+            setpayingAmoun(null)
+          }
+        },
+        modal: {
+          ondismiss: () => {
+            setPaying(false)
+            setpayingAmoun(null)
+            setErrorMessage("Payment cancelled.")
+          },
+        },
+      }
+
+      const rzp = new window.Razorpay(options)
+      rzp.on("payment.failed", (response) => {
+        setPaying(false)
+        setpayingAmoun(null)
+        setErrorMessage(
+          response?.error?.description || "Payment failed. Please try again."
+        )
+      })
+      rzp.open()
     } catch (error) {
-
+      setPaying(false)
+      setpayingAmoun(null)
+      setErrorMessage(
+        error?.response?.data?.message ||
+          error?.message ||
+          "Unable to initiate payment."
+      )
     }
   }
 
@@ -40,6 +127,18 @@ function Pricing() {
      </p>
       </motion.div>
 
+      {errorMessage && (
+        <div className="max-w-5xl mx-auto mb-6 rounded-xl bg-red-500/15 border border-red-400/40 px-4 py-3 text-sm text-red-200 text-center">
+          {errorMessage}
+        </div>
+      )}
+
+      {successMessage && (
+        <div className="max-w-5xl mx-auto mb-6 rounded-xl bg-emerald-500/15 border border-emerald-400/40 px-4 py-3 text-sm text-emerald-200 text-center">
+          {successMessage}
+        </div>
+      )}
+
       <div className="max-w-5xl mx-auto grid grid-cols-1 md:grid-cols-3 gap-6  ">
         <PricingCard
           title="Starter"
@@ -48,10 +147,10 @@ function Pricing() {
           credits="50 Credits"
           description="Perfect for quick revisions"
           features={[
-            "Generate AI notes",
-            "Exam-focused answers",
-            "Diagram & charts support",
-            "Fast generation"
+            "AI notes for quick topics",
+            "Concise exam-ready summaries",
+            "Basic diagrams & charts",
+            "Standard generation speed"
           ]}
           selectedPrice={selectedPrice}
           setSelectedPrice={setSelectedPrice}
@@ -68,8 +167,8 @@ function Pricing() {
           credits="120 Credits"
           description="Best value for students"
           features={[
-            "All Starter features",
-            "In-depth exam-focused answers",
+            "AI notes for full chapters",
+            "Detailed exam-focused answers",
             "Diagrams, flowcharts & charts",
             "Faster generation speed"
           ]}
@@ -87,10 +186,10 @@ function Pricing() {
           credits="300 Credits"
           description="Best for serious exam preparation"
           features={[
-            "Unlimited AI notes generation",
-            "Detailed exam-focused answers",
-            "Diagram & charts support",
-            "Priority fast generation"
+            "AI notes for entire syllabus",
+            "Comprehensive long & short answers",
+            "Advanced diagrams, charts & math",
+            "Priority generation speed"
           ]}
           selectedPrice={selectedPrice}
           setSelectedPrice={setSelectedPrice}
