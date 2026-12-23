@@ -8,7 +8,7 @@ import Pricing from './pages/Pricing.jsx'
 import { getCurrentUser } from './services/api.js'
 import { useDispatch, useSelector } from 'react-redux'
 
-export const serverUrl = "http://localhost:8000"
+export const serverUrl = "https://notexa-server.onrender.com"
 
 function App() {
   const dispatch = useDispatch()
